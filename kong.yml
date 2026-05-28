@@ -1,0 +1,42 @@
+_format_version: "3.0"
+
+services:
+
+  - name: auth-service
+    url: http://auth-service:3002
+    routes:
+      - name: auth-route
+        paths:
+          - /api/v1/auth
+        strip_path: true
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 20
+          policy: local
+
+  - name: payment-service
+    url: http://payment-service:3001
+    routes:
+      - name: payments-route
+        paths:
+          - /api/v1/payments
+        strip_path: true
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+
+  - name: account-service
+    url: http://account-service:3003
+    routes:
+      - name: accounts-route
+        paths:
+          - /api/v1/accounts
+        strip_path: true
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 100
+          policy: local

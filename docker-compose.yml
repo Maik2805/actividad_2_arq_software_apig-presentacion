@@ -1,0 +1,57 @@
+networks:
+  platafomapay-net:
+    driver: bridge
+
+services:
+
+  # ── Kong Gateway (DB-less, config declarativa) ─────────────
+  kong:
+    image: kong:3.6
+    container_name: kong-gateway
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_LISTEN: "0.0.0.0:8001"
+      KONG_PROXY_LISTEN: "0.0.0.0:8000"
+    volumes:
+      - ./kong.yml:/etc/kong/kong.yml:ro
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+    networks:
+      - platafomapay-net
+    restart: unless-stopped
+
+  # ── Payment Service ────────────────────────────────────────
+  payment-service:
+    build: ./services/payment-service
+    container_name: payment-service
+    ports:
+      - "3001:3001"
+    networks:
+      - platafomapay-net
+    restart: unless-stopped
+
+  # ── Auth Service ───────────────────────────────────────────
+  auth-service:
+    build: ./services/auth-service
+    container_name: auth-service
+    ports:
+      - "3002:3002"
+    networks:
+      - platafomapay-net
+    restart: unless-stopped
+
+  # ── Account Service ────────────────────────────────────────
+  account-service:
+    build: ./services/account-service
+    container_name: account-service
+    ports:
+      - "3003:3003"
+    networks:
+      - platafomapay-net
+    restart: unless-stopped
